@@ -73,6 +73,8 @@ npx vitest run
 
 Instrumented testy (`connectedDebugAndroidTest`) potřebují emulátor nebo zařízení.
 
+OWASP Dependency-Check používá `dependency-check-suppression.xml`. Pravidlo potlačuje falešný zásah CVE-2017-16115 na npm balíčku `time-span`, který není zranitelný balíček `timespan`.
+
 ## Release
 
 Tag `v*` spustí GitHub Actions v pořadí lint, test, security, build_release, deploy. Podepsané APK a AAB vzniknou jen tehdy, když jsou v GitHub Secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` a `ANDROID_KEY_PASSWORD`. Keystore ani `.env` do gitu nepatří.

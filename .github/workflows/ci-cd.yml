@@ -64,7 +64,7 @@ jobs:
           project: remind-by-location
           path: .
           format: HTML
-          args: --failOnCVSS 7
+          args: --failOnCVSS 7 --suppression dependency-check-suppression.xml
 
   build_release:
     needs: security

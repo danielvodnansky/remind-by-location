@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+    <suppress>
+        <notes>
+            False positive: npm package time-span (sindresorhus) is not the unrelated
+            timespan package affected by CVE-2017-16115. Dependency-Check matched the
+            CPE timespan_project:timespan by name.
+        </notes>
+        <packageUrl regex="true">^pkg:npm/time-span@.*$</packageUrl>
+        <cve>CVE-2017-16115</cve>
+    </suppress>
+</suppressions>
