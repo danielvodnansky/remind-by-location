@@ -1,0 +1,46 @@
+{
+  "name": "remind-by-location",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "nuxt dev",
+    "generate": "npm run build -w @remind/core && nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "npm run build -w @remind/core && nuxt prepare",
+    "lint": "eslint .",
+    "typecheck": "nuxi typecheck && tsc --noEmit -p packages/core && tsc --noEmit -p packages/mcp",
+    "test": "vitest run",
+    "mcp:build": "npm run build -w @remind/core && npm run build -w @remind/mcp",
+    "mcp:stdio": "npm run start -w @remind/mcp",
+    "cap:sync": "npm run generate && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "leaflet": "^1.9.4",
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "@nuxt/eslint": "^1.17.0",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.3"
+  },
+  "overrides": {
+    "tar": "8.1.10"
+  }
+}

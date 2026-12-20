@@ -1,0 +1,75 @@
+package cz.remindbylocation.app.alarm
+
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import cz.remindbylocation.app.R
+import cz.remindbylocation.app.data.AppDatabase
+import kotlinx.coroutines.runBlocking
+
+class AlarmActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON,
+            )
+        }
+        setContentView(R.layout.activity_alarm)
+
+        val taskId = intent.getStringExtra(AlarmForegroundService.EXTRA_TASK_ID)
+        val title = intent.getStringExtra(AlarmForegroundService.EXTRA_TITLE)
+        val known = runBlocking {
+            taskId != null && (taskId == "test" || AppDatabase.get(this@AlarmActivity).taskGeofences().byId(taskId) != null)
+        }
+        if (!AlarmIntentValidator.isAllowed(taskId, known) || title == null || taskId == null) {
+            finish()
+            return
+        }
+
+        findViewById<TextView>(R.id.alarmTitle).text = title
+        findViewById<TextView>(R.id.alarmPlace).text = "Připomínka podle polohy"
+        findViewById<Button>(R.id.done).setOnClickListener {
+            AlarmActions.complete(this, taskId)
+            finish()
+        }
+        findViewById<Button>(R.id.snooze).setOnClickListener {
+            AlarmActions.snooze(this, taskId, title)
+            finish()
+        }
+        findViewById<Button>(R.id.silence).setOnClickListener {
+            AlarmActions.silence(this)
+        }
+
+        when (intent.action) {
+            AlarmForegroundService.ACTION_DONE -> {
+                AlarmActions.complete(this, taskId)
+                finish()
+            }
+            AlarmForegroundService.ACTION_SNOOZE -> {
+                AlarmActions.snooze(this, taskId, title)
+                finish()
+            }
+            AlarmForegroundService.ACTION_SILENCE -> AlarmActions.silence(this)
+        }
+    }
+
+    companion object {
+        fun intent(context: Context, taskId: String, title: String): Intent {
+            return Intent(context, AlarmActivity::class.java)
+                .putExtra(AlarmForegroundService.EXTRA_TASK_ID, taskId)
+                .putExtra(AlarmForegroundService.EXTRA_TITLE, title)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+    }
+}

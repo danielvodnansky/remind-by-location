@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Remind by location</string>
+    <string name="title_activity_main">Remind by location</string>
+    <string name="package_name">cz.remindbylocation.app</string>
+    <string name="custom_url_scheme">cz.remindbylocation.app</string>
+    <string name="alarm_arrived">Jste na místě</string>
+    <string name="alarm_done">Splněno</string>
+    <string name="alarm_snooze">Odložit 10 min</string>
+    <string name="alarm_silence">Ztišit</string>
+    <string name="alarm_ringing">Zvoní připomínka</string>
+    <string name="alarm_pin">Špendlík připomínky</string>
+</resources>
