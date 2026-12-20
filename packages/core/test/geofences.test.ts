@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { selectGeofences, visibleOpenTasks } from '../src/geofences.js'
+import { selectGeofences, visibleCompletedTasks, visibleOpenTasks } from '../src/geofences.js'
 import type { AppTask, GoogleTask } from '../src/types.js'
 
 function task(partial: Partial<AppTask> & Pick<AppTask, 'googleTaskId' | 'title'>): AppTask {
@@ -49,5 +49,14 @@ describe('geofence selection', () => {
       { id: '2', title: '__rbl_control__', status: 'needsAction', notes: '{"cmd":"test_ring","title":"X","nonce":"n"}' },
     ]
     expect(visibleOpenTasks(raw).map(item => item.googleTaskId)).toEqual(['1'])
+  })
+
+  it('lists completed tasks separately from open tasks', () => {
+    const raw: GoogleTask[] = [
+      { id: '1', title: 'Otevřený', status: 'needsAction', notes: '' },
+      { id: '2', title: 'Hotový', status: 'completed', notes: '' },
+      { id: '3', title: '__rbl_control__', status: 'completed', notes: '' },
+    ]
+    expect(visibleCompletedTasks(raw).map(item => item.googleTaskId)).toEqual(['2'])
   })
 })

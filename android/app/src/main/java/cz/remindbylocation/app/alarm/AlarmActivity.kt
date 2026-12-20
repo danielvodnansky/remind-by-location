@@ -8,6 +8,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -54,8 +55,7 @@ class AlarmActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.alarmTitle).text = title
         findViewById<TextView>(R.id.alarmPlace).text = "Připomínka podle polohy"
         findViewById<Button>(R.id.done).setOnClickListener {
-            AlarmActions.complete(this, taskId)
-            finish()
+            confirmComplete(taskId)
         }
         findViewById<Button>(R.id.snooze).setOnClickListener {
             AlarmActions.snooze(this, taskId, title)
@@ -66,16 +66,25 @@ class AlarmActivity : AppCompatActivity() {
         }
 
         when (intent.action) {
-            AlarmForegroundService.ACTION_DONE -> {
-                AlarmActions.complete(this, taskId)
-                finish()
-            }
+            AlarmForegroundService.ACTION_DONE -> confirmComplete(taskId)
             AlarmForegroundService.ACTION_SNOOZE -> {
                 AlarmActions.snooze(this, taskId, title)
                 finish()
             }
             AlarmForegroundService.ACTION_SILENCE -> AlarmActions.silence(this)
         }
+    }
+
+    private fun confirmComplete(taskId: String) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.alarm_confirm_title)
+            .setMessage(R.string.alarm_confirm_message)
+            .setNegativeButton(R.string.alarm_confirm_no, null)
+            .setPositiveButton(R.string.alarm_confirm_yes) { _, _ ->
+                AlarmActions.complete(this, taskId)
+                finish()
+            }
+            .show()
     }
 
     companion object {

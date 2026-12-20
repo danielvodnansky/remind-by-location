@@ -6,6 +6,10 @@
     <string name="custom_url_scheme">cz.remindbylocation.app</string>
     <string name="alarm_arrived">Jste na místě</string>
     <string name="alarm_done">Splněno</string>
+    <string name="alarm_confirm_title">Označit jako splněné?</string>
+    <string name="alarm_confirm_message">Úkol se přesune mezi splněné. Zrušením zůstane otevřený.</string>
+    <string name="alarm_confirm_yes">Splněno</string>
+    <string name="alarm_confirm_no">Zrušit</string>
     <string name="alarm_snooze">Odložit 10 min</string>
     <string name="alarm_silence">Ztišit</string>
     <string name="alarm_ringing">Zvoní připomínka</string>

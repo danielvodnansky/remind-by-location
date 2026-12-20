@@ -30,6 +30,16 @@ export function visibleOpenTasks(tasks: GoogleTask[]): AppTask[] {
     .map(toAppTask)
 }
 
+export function visibleCompletedTasks(tasks: GoogleTask[]): AppTask[] {
+  return tasks
+    .filter(task => !task.deleted && !task.hidden && task.status === 'completed' && !isControlTask(task))
+    .map(toAppTask)
+}
+
+export function visibleTasks(tasks: GoogleTask[]): AppTask[] {
+  return [...visibleOpenTasks(tasks), ...visibleCompletedTasks(tasks)]
+}
+
 function dueValue(due: string | undefined): number {
   if (!due) return Number.POSITIVE_INFINITY
   const value = Date.parse(due)

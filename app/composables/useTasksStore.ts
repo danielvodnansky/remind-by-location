@@ -3,7 +3,7 @@ import {
   findControlTask,
   parseTestRing,
   selectGeofences,
-  visibleOpenTasks,
+  visibleTasks,
   parseLocationBlock,
   writeLocationBlock,
   type AppTask,
@@ -55,10 +55,13 @@ export function useTasksStore() {
 
   const config = useRuntimeConfig()
 
+  const openItems = computed(() => state.value.items.filter(task => task.status !== 'completed'))
+  const completedItems = computed(() => state.value.items.filter(task => task.status === 'completed'))
+
   const filtered = computed(() => {
     const q = state.value.query.trim().toLocaleLowerCase('cs')
-    if (!q) return state.value.items
-    return state.value.items.filter(task =>
+    if (!q) return openItems.value
+    return openItems.value.filter(task =>
       task.title.toLocaleLowerCase('cs').includes(q)
       || (task.location?.label ?? '').toLocaleLowerCase('cs').includes(q),
     )
@@ -130,10 +133,10 @@ export function useTasksStore() {
         const raw = await listGoogle()
         await applyPendingCompletions(raw)
         await handleControlTask(raw)
-        state.value.items = visibleOpenTasks(raw)
+        state.value.items = visibleTasks(raw)
         saveLocal(state.value.items)
       } else {
-        state.value.items = loadLocal().filter(task => task.status !== 'completed')
+        state.value.items = loadLocal()
       }
       state.value.lastSyncAt = new Date().toISOString()
     } catch (error) {
@@ -199,7 +202,9 @@ export function useTasksStore() {
       })
       await refresh()
     } else {
-      state.value.items = state.value.items.filter(task => task.googleTaskId !== googleTaskId)
+      state.value.items = state.value.items.map(task => task.googleTaskId === googleTaskId
+        ? { ...task, status: 'completed' }
+        : task)
       saveLocal(state.value.items)
     }
     await pushGeofences()
@@ -210,13 +215,14 @@ export function useTasksStore() {
   }
 
   const previewCenter = computed(() => {
-    const located = state.value.items.find(task => task.location)
+    const located = openItems.value.find(task => task.location)
     return located?.location ?? { ...DEFAULT_MAP_CENTER, radiusM: 150, label: 'Praha' }
   })
 
   return {
     state,
     filtered,
+    completedItems,
     previewCenter,
     refresh,
     pushGeofences,

@@ -20,8 +20,21 @@ async function syncNow() {
   await tasks.pushGeofences()
 }
 
-async function complete(googleTaskId: string) {
-  await tasks.complete(googleTaskId)
+const pendingComplete = ref<{ googleTaskId: string; title: string } | null>(null)
+
+function askComplete(googleTaskId: string, title: string) {
+  pendingComplete.value = { googleTaskId, title }
+}
+
+function cancelComplete() {
+  pendingComplete.value = null
+}
+
+async function confirmComplete() {
+  const pending = pendingComplete.value
+  pendingComplete.value = null
+  if (!pending) return
+  await tasks.complete(pending.googleTaskId)
 }
 </script>
 
@@ -65,11 +78,17 @@ async function complete(googleTaskId: string) {
         </NuxtLink>
         <div class="row">
           <span class="muted small">{{ task.notes || 'Bez poznámky' }}</span>
-          <button class="btn btn-ghost btn-small" type="button" @click="complete(task.googleTaskId)">Splněno</button>
+          <button class="btn btn-ghost btn-small" type="button" @click="askComplete(task.googleTaskId, task.title)">Splněno</button>
         </div>
       </article>
     </div>
 
     <NuxtLink class="fab" to="/tasks/new" aria-label="Nový úkol">+</NuxtLink>
+    <ConfirmComplete
+      :open="pendingComplete != null"
+      :title="pendingComplete?.title ?? ''"
+      @cancel="cancelComplete"
+      @confirm="confirmComplete"
+    />
   </main>
 </template>

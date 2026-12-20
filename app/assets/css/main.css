@@ -79,6 +79,8 @@ button, input, textarea {
   border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--card-border);
+  isolation: isolate;
+  z-index: 0;
 }
 
 .map-frame.tall { height: 280px; }
@@ -168,7 +170,7 @@ button, input, textarea {
   background: #0e1626;
   border-top: 1px solid var(--card-border);
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
 }
 
 .bottom-nav a {
@@ -220,4 +222,31 @@ input[type="range"] {
   text-align: center;
   padding: 28px 12px;
   color: var(--muted);
+}
+
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 10, 18, 0.72);
+  display: grid;
+  place-items: center;
+  padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+  z-index: 2000;
+}
+
+.confirm-dialog {
+  width: min(420px, 100%);
+  display: grid;
+  gap: 12px;
+}
+
+.confirm-dialog h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }

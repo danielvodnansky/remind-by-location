@@ -5,7 +5,7 @@ onMounted(async () => {
   if (tasks.state.value.items.length === 0) await tasks.refresh()
 })
 
-const located = computed(() => tasks.state.value.items.filter(task => task.location))
+const located = computed(() => tasks.state.value.items.filter(task => task.location && task.status !== 'completed'))
 </script>
 
 <template>
@@ -14,7 +14,7 @@ const located = computed(() => tasks.state.value.items.filter(task => task.locat
       <h1>Mapa</h1>
     </header>
     <div class="stack">
-      <p class="muted">Mapa otevírá stejný výběr polohy jako karta úkolu. Samostatná historie tu není.</p>
+      <p class="muted">Mapa otevírá stejný výběr polohy jako karta úkolu. Splněné úkoly jsou na obrazovce Splněné.</p>
       <div v-if="located.length === 0" class="empty card">Žádný úkol zatím nemá místo.</div>
       <article v-for="task in located" :key="task.googleTaskId" class="card task-card">
         <ClientOnly>

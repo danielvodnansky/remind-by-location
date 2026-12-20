@@ -12,6 +12,10 @@ const route = useRoute()
       <span aria-hidden="true">⌖</span>
       Mapa
     </NuxtLink>
+    <NuxtLink to="/done" :class="{ active: route.path === '/done' }">
+      <span aria-hidden="true">✓</span>
+      Splněné
+    </NuxtLink>
     <NuxtLink to="/settings" :class="{ active: route.path.startsWith('/settings') }">
       <span aria-hidden="true">⚙</span>
       Nastavení
