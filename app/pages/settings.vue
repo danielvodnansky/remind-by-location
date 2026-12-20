@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { Capacitor } from '@capacitor/core'
+import { Browser } from '@capacitor/browser'
 import { GeofenceBridge, type PermissionStatus } from '~/native/geofence-bridge'
 import { TokenStore } from '~/native/token-store'
-import { createPkcePair, googleAuthUrl } from '@remind/core'
+import { androidOAuthRedirectUri, createPkcePair, googleAuthUrl } from '@remind/core'
 
 const tasks = useTasksStore()
 const config = useRuntimeConfig()
@@ -29,9 +31,14 @@ async function signIn() {
   const state = crypto.randomUUID()
   sessionStorage.setItem('rbl.pkce.verifier', pkce.verifier)
   sessionStorage.setItem('rbl.pkce.state', state)
-  const redirectUri = `${window.location.origin}/oauth/callback`
+  const native = Capacitor.isNativePlatform()
+  const redirectUri = native
+    ? androidOAuthRedirectUri(clientId)
+    : `${window.location.origin}/oauth/callback`
+  sessionStorage.setItem('rbl.pkce.redirect', redirectUri)
   const url = googleAuthUrl({ clientId, redirectUri, challenge: pkce.challenge, state })
-  window.location.assign(url)
+  if (native) await Browser.open({ url })
+  else window.location.assign(url)
 }
 
 async function signOut() {

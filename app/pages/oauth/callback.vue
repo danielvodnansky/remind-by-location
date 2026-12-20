@@ -20,7 +20,7 @@ onMounted(async () => {
       clientId: String(config.public.googleClientId || ''),
       code,
       verifier,
-      redirectUri: `${window.location.origin}/oauth/callback`,
+      redirectUri: sessionStorage.getItem('rbl.pkce.redirect') || `${window.location.origin}/oauth/callback`,
     })
     await TokenStore.saveSession({
       accessToken: tokens.accessToken,
@@ -29,6 +29,7 @@ onMounted(async () => {
     })
     sessionStorage.removeItem('rbl.pkce.verifier')
     sessionStorage.removeItem('rbl.pkce.state')
+    sessionStorage.removeItem('rbl.pkce.redirect')
     done.value = true
     await navigateTo('/')
   } catch (err) {

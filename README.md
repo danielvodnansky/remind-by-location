@@ -24,13 +24,16 @@ Vývoj webu: `npm run dev`. Na telefonu otevřete `android/` v Android Studiu a 
 ## Google OAuth
 
 1. V Google Cloud zapněte Google Tasks API a vyplňte OAuth consent screen se scope `https://www.googleapis.com/auth/tasks`.
-2. Vytvořte OAuth klienta pro Android s balíčkem `cz.remindbylocation.app` a SHA-1 debug i release certifikátu.
+2. Vytvořte OAuth klienta pro Android s balíčkem `cz.remindbylocation.app` a SHA-1 debug i release certifikátu. U tohoto klienta v Advanced settings zapněte **Enable custom URI scheme**. Bez toho Google vrátí `Custom URI scheme is not enabled for your Android client`.
 3. Pro MCP vytvořte samostatného Desktop klienta. Client secret zůstává jen v prostředí procesu MCP.
-4. Do aplikace dejte pouze veřejné client ID:
+4. Do aplikace dejte pouze veřejné client ID při sestavení. Do gitu ho neukládejte:
 
 ```bash
-NUXT_PUBLIC_GOOGLE_CLIENT_ID=
+NUXT_PUBLIC_GOOGLE_CLIENT_ID=... npm run generate
+npx cap sync android
 ```
+
+Aplikace na Androidu otevře přihlášení v systémovém prohlížeči a vrátí se přes `com.googleusercontent.apps.<client-id>:/oauth2redirect`. Webový náhled v prohlížeči používá `/oauth/callback` a pro Android klienta Google tento návrat nepovolí.
 
 Client secret do Nuxt konfigurace nepatří. Refresh token po přihlášení ukládá nativní vrstva do Keystore přes `EncryptedSharedPreferences`. WebView ho do `localStorage` neukládá.
 

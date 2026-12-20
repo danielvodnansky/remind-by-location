@@ -15,6 +15,13 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+def googleClientId = (System.getenv('NUXT_PUBLIC_GOOGLE_CLIENT_ID') ?: '').trim()
+def googleClientSuffix = '.apps.googleusercontent.com'
+def googleOauthScheme = 'cz.remindbylocation.oauth.unset'
+if (googleClientId.endsWith(googleClientSuffix)) {
+    googleOauthScheme = 'com.googleusercontent.apps.' + googleClientId.substring(0, googleClientId.length() - googleClientSuffix.length())
+}
+
 android {
     namespace = "cz.remindbylocation.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -25,6 +32,7 @@ android {
         versionCode 1
         versionName "0.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders = [googleOauthScheme: googleOauthScheme]
         aaptOptions {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }

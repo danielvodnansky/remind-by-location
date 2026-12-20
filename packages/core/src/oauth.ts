@@ -17,6 +17,16 @@ export async function createPkcePair(): Promise<PkcePair> {
   return { verifier, challenge: base64Url(digest) }
 }
 
+const GOOGLE_CLIENT_SUFFIX = '.apps.googleusercontent.com'
+
+export function androidOAuthRedirectUri(clientId: string): string {
+  const trimmed = clientId.trim()
+  const prefix = trimmed.endsWith(GOOGLE_CLIENT_SUFFIX)
+    ? trimmed.slice(0, -GOOGLE_CLIENT_SUFFIX.length)
+    : trimmed
+  return `com.googleusercontent.apps.${prefix}:/oauth2redirect`
+}
+
 export function googleAuthUrl(input: {
   clientId: string
   redirectUri: string
