@@ -104,6 +104,7 @@ export class TasksClient {
       lng: input.lng,
       radiusM: input.radiusM ?? 150,
       label: input.label ?? parsed.location?.label ?? '',
+      minAlertAt: parsed.location?.minAlertAt,
     }
     return this.update(input.googleTaskId, {
       notes: writeLocationBlock(parsed.text, location),

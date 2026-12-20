@@ -1,3 +1,4 @@
+import { normalizeMinAlertAt } from './alert-time.js'
 import {
   DEFAULT_RADIUS_M,
   MAX_RADIUS_M,
@@ -33,10 +34,11 @@ export function parseLocationBlock(notes: string | undefined | null): {
     const lng = Number(parsed.lng)
     const radiusM = clampRadius(Number(parsed.radiusM ?? DEFAULT_RADIUS_M))
     const label = typeof parsed.label === 'string' ? parsed.label.slice(0, 120) : ''
+    const minAlertAt = normalizeMinAlertAt(parsed.minAlertAt)
     if (!isValidCoordinate(lat, lng)) {
       return { text, location: null }
     }
-    return { text, location: { lat, lng, radiusM, label } }
+    return { text, location: minAlertAt ? { lat, lng, radiusM, label, minAlertAt } : { lat, lng, radiusM, label } }
   } catch {
     return { text, location: null }
   }
@@ -48,11 +50,13 @@ export function writeLocationBlock(userText: string, location: TaskLocation | nu
   if (!isValidCoordinate(location.lat, location.lng)) {
     throw new Error('Neplatné souřadnice')
   }
+  const minAlertAt = normalizeMinAlertAt(location.minAlertAt)
   const payload = {
     lat: location.lat,
     lng: location.lng,
     radiusM: clampRadius(location.radiusM),
     label: (location.label ?? '').slice(0, 120),
+    ...(minAlertAt ? { minAlertAt } : {}),
   }
   const block = `<!--rbl:v1 ${JSON.stringify(payload)} -->`
   return text ? `${text}\n\n${block}` : block

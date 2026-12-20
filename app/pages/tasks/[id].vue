@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { TokenStore } from '~/native/token-store'
 import { GeofenceBridge } from '~/native/geofence-bridge'
-import { DEFAULT_MAP_CENTER, DEFAULT_RADIUS_M } from '@remind/core'
+import { DEFAULT_MAP_CENTER, DEFAULT_RADIUS_M, googleDueEarliestMs } from '@remind/core'
 
 const route = useRoute()
 const tasks = useTasksStore()
@@ -9,6 +9,7 @@ const id = computed(() => String(route.params.id))
 const error = ref('')
 const locating = ref(false)
 
+const due = ref<string | undefined>()
 const draft = reactive({
   title: '',
   notes: '',
@@ -16,7 +17,29 @@ const draft = reactive({
   lng: DEFAULT_MAP_CENTER.lng,
   radiusM: DEFAULT_RADIUS_M,
   label: '',
+  minAlertLocal: '',
 })
+
+const dueEarliestMs = computed(() => googleDueEarliestMs(due.value))
+const dueLabel = computed(() => {
+  if (dueEarliestMs.value == null) return ''
+  return new Date(dueEarliestMs.value).toLocaleString('cs')
+})
+
+function toDatetimeLocal(iso: string | undefined): string {
+  if (!iso) return ''
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+function fromDatetimeLocal(value: string): string | undefined {
+  if (!value) return undefined
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return undefined
+  return date.toISOString()
+}
 
 onMounted(async () => {
   if (tasks.state.value.items.length === 0) await tasks.refresh()
@@ -27,11 +50,13 @@ onMounted(async () => {
   }
   draft.title = task.title
   draft.notes = task.notes
+  due.value = task.due
   if (task.location) {
     draft.lat = task.location.lat
     draft.lng = task.location.lng
     draft.radiusM = task.location.radiusM
     draft.label = task.location.label
+    draft.minAlertLocal = toDatetimeLocal(task.location.minAlertAt)
   }
 })
 
@@ -77,6 +102,7 @@ async function save() {
         lng: draft.lng,
         radiusM: Number(draft.radiusM),
         label: draft.label,
+        minAlertAt: fromDatetimeLocal(draft.minAlertLocal),
       },
     })
     await tasks.pushGeofences()
@@ -116,6 +142,13 @@ async function save() {
       <p class="chip">{{ draft.radiusM }} m</p>
       <label class="field">Poloměr (m)
         <input v-model.number="draft.radiusM" type="range" min="100" max="500" step="10">
+      </label>
+      <p v-if="dueEarliestMs != null" class="banner">
+        Úkol má termín z Google: {{ dueLabel }}. Připomínka podle polohy nezazní dřív. Vlastní minimální čas se použije jen tehdy, když úkol termín nemá.
+      </p>
+      <label v-else class="field">Nejdříve upozornit
+        <input v-model="draft.minAlertLocal" type="datetime-local">
+        <span class="muted small">Když úkol nemá čas z Google, vstup do oblasti před tímto časem alarm nespustí. Po něm už ano. Prázdné pole znamená kdykoli.</span>
       </label>
       <button class="btn btn-ghost" type="button" :disabled="locating" @click="useCurrentLocation">
         {{ locating ? 'Zjišťuji polohu…' : 'Použít aktuální polohu' }}

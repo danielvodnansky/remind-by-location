@@ -4,10 +4,14 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import cz.remindbylocation.app.R
 import cz.remindbylocation.app.data.AppDatabase
 import kotlinx.coroutines.runBlocking
@@ -25,7 +29,17 @@ class AlarmActivity : AppCompatActivity() {
                     WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON,
             )
         }
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_alarm)
+        val root = findViewById<View>(android.R.id.content)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+            )
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+        ViewCompat.requestApplyInsets(root)
 
         val taskId = intent.getStringExtra(AlarmForegroundService.EXTRA_TASK_ID)
         val title = intent.getStringExtra(AlarmForegroundService.EXTRA_TITLE)

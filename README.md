@@ -36,6 +36,8 @@ Client secret do Nuxt konfigurace nepatří. Refresh token po přihlášení ukl
 
 Bez client ID aplikace umí úkoly jen místně, aby šlo vyzkoušet seznam, nový úkol a výběr místa.
 
+Když úkol nemá termín z Google, na obrazovce místa lze nastavit **Nejdříve upozornit**. Čas se uloží do stejného bloku `rbl:v1` v `notes` jako poloha. Nativní alarm při vstupu do geofence před tímto časem nezazvoní. Pokud telefon v oblasti zůstane, zazvoní v nastavený čas. Když úkol termín z Google má, platí ten termín.
+
 ## MCP
 
 Server je v `packages/mcp`. Výchozí režim je stdio a nic neotevírá do sítě.

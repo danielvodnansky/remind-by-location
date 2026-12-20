@@ -38,6 +38,11 @@ class GeofenceBridge : Plugin() {
                 call.reject("Neplatná geofence na indexu $i")
                 return
             }
+            val earliest = if (item.has("earliestAlertEpochMs") && !item.isNull("earliestAlertEpochMs")) {
+                item.optLong("earliestAlertEpochMs")
+            } else {
+                null
+            }
             rows += TaskGeofenceEntity(
                 googleTaskId = id,
                 title = item.optString("title").ifBlank { "Připomínka" },
@@ -45,6 +50,7 @@ class GeofenceBridge : Plugin() {
                 longitude = lng,
                 radiusM = radius,
                 updatedAtEpochMs = System.currentTimeMillis(),
+                earliestAlertEpochMs = earliest,
             )
         }
         if (rows.size > 100) {

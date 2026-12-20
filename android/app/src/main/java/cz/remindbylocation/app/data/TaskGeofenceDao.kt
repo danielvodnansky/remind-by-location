@@ -21,4 +21,10 @@ interface TaskGeofenceDao {
 
     @Query("DELETE FROM task_geofences WHERE googleTaskId = :googleTaskId")
     suspend fun deleteById(googleTaskId: String)
+
+    @Query("UPDATE task_geofences SET waitingForEarliest = :waiting WHERE googleTaskId = :googleTaskId")
+    suspend fun setWaiting(googleTaskId: String, waiting: Boolean)
+
+    @Query("SELECT * FROM task_geofences WHERE waitingForEarliest = 1")
+    suspend fun waiting(): List<TaskGeofenceEntity>
 }

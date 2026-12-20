@@ -1,3 +1,4 @@
+import { resolveEarliestAlertMs } from './alert-time.js'
 import { parseLocationBlock } from './notes.js'
 import {
   CONTROL_TASK_TITLE,
@@ -51,6 +52,7 @@ export function selectGeofences(tasks: AppTask[], limit = MAX_GEOFENCES): Geofen
       latitude: task.location!.lat,
       longitude: task.location!.lng,
       radiusM: task.location!.radiusM,
+      earliestAlertEpochMs: resolveEarliestAlertMs(task),
     }))
 }
 

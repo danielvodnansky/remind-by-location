@@ -5,6 +5,7 @@ export interface TaskLocation {
   lng: number
   radiusM: number
   label: string
+  minAlertAt?: string
 }
 
 export interface GoogleTask {
@@ -33,6 +34,7 @@ export interface GeofencePayload {
   latitude: number
   longitude: number
   radiusM: number
+  earliestAlertEpochMs: number | null
 }
 
 export interface TestRingCommand {

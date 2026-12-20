@@ -27,6 +27,18 @@ describe('rbl:v1 notes parser', () => {
     expect(parsed.location?.radiusM).toBe(100)
   })
 
+  it('round-trips the minimum alert time in the same notes block', () => {
+    const written = writeLocationBlock('Koupit mléko', {
+      lat: 50.0875,
+      lng: 14.4213,
+      radiusM: 150,
+      label: 'Albert',
+      minAlertAt: '2026-12-21T09:30:00.000Z',
+    })
+    expect(written).toContain('"minAlertAt":"2026-12-21T09:30:00.000Z"')
+    expect(parseLocationBlock(written).location?.minAlertAt).toBe('2026-12-21T09:30:00.000Z')
+  })
+
   it('returns null location for invalid coordinates', () => {
     const parsed = parseLocationBlock('Text\n\n<!--rbl:v1 {"lat":120,"lng":14,"radiusM":150,"label":"X"} -->')
     expect(parsed.location).toBeNull()

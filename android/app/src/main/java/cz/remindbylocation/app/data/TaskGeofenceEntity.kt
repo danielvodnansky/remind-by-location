@@ -11,4 +11,6 @@ data class TaskGeofenceEntity(
     val longitude: Double,
     val radiusM: Float,
     val updatedAtEpochMs: Long,
+    val earliestAlertEpochMs: Long? = null,
+    val waitingForEarliest: Boolean = false,
 )

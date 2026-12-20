@@ -30,6 +30,7 @@ class AlarmAndRoomTest {
                     longitude = 14.0,
                     radiusM = 150f,
                     updatedAtEpochMs = 1L,
+                    earliestAlertEpochMs = 1_800_000_000_000L,
                 ),
             ),
         )

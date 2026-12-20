@@ -1,5 +1,14 @@
 <script setup lang="ts">
+import { googleDueEarliestMs } from '@remind/core'
+
 const tasks = useTasksStore()
+
+function earliestLabel(task: { due?: string; location: { minAlertAt?: string } | null }) {
+  const dueMs = googleDueEarliestMs(task.due)
+  if (dueMs != null) return `Nejdříve ${new Date(dueMs).toLocaleString('cs')} · termín Google`
+  if (task.location?.minAlertAt) return `Nejdříve ${new Date(task.location.minAlertAt).toLocaleString('cs')}`
+  return ''
+}
 
 onMounted(async () => {
   await tasks.refresh()
@@ -51,6 +60,7 @@ async function complete(googleTaskId: string) {
         <NuxtLink :to="`/tasks/${task.googleTaskId}`">
           <h2>{{ task.title }}</h2>
           <p v-if="task.location" class="chip">{{ task.location.label || 'Místo' }} · {{ task.location.radiusM }} m</p>
+          <p v-if="earliestLabel(task)" class="chip dim">{{ earliestLabel(task) }}</p>
           <p v-else class="chip dim">Geofence není nastavená</p>
         </NuxtLink>
         <div class="row">

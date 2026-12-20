@@ -16,6 +16,7 @@ export interface GeofenceBridgePlugin {
       latitude: number
       longitude: number
       radiusM: number
+      earliestAlertEpochMs: number | null
     }>
   }): Promise<{ registered: number }>
   testAlarm(options: { title?: string }): Promise<{ started: true }>

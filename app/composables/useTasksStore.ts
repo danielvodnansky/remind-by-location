@@ -4,6 +4,7 @@ import {
   parseTestRing,
   selectGeofences,
   visibleOpenTasks,
+  parseLocationBlock,
   writeLocationBlock,
   type AppTask,
   type GoogleTask,
@@ -36,6 +37,10 @@ function loadLocal(): AppTask[] {
 function saveLocal(items: AppTask[]) {
   if (!import.meta.client) return
   localStorage.setItem(LOCAL_KEY, JSON.stringify(items))
+}
+
+function parseNotes(notes: string): string {
+  return parseLocationBlock(notes).text
 }
 
 export function useTasksStore() {
@@ -179,7 +184,7 @@ export function useTasksStore() {
       return
     }
     state.value.items = state.value.items.map(task => task.googleTaskId === googleTaskId
-      ? { ...task, title: input.title, notes: input.notes, location: input.location }
+      ? { ...task, title: input.title, notes: parseNotes(input.notes), location: input.location }
       : task)
     saveLocal(state.value.items)
   }

@@ -1,6 +1,7 @@
 package cz.remindbylocation.app
 
 import cz.remindbylocation.app.alarm.AlarmIntentValidator
+import cz.remindbylocation.app.data.AlertGate
 import cz.remindbylocation.app.data.GeofenceValidator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,5 +30,13 @@ class GeofenceValidatorTest {
         assertFalse(AlarmIntentValidator.isAllowed("unknown", false))
         assertTrue(AlarmIntentValidator.isAllowed("test", false))
         assertTrue(AlarmIntentValidator.isAllowed("task-1", true))
+    }
+
+    @Test
+    fun blocksRingBeforeEarliestTime() {
+        assertTrue(AlertGate.mayRing(1000L, null))
+        assertFalse(AlertGate.mayRing(999L, 1000L))
+        assertTrue(AlertGate.mayRing(1000L, 1000L))
+        assertTrue(AlertGate.mayRing(1001L, 1000L))
     }
 }
