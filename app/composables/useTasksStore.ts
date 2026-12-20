@@ -152,16 +152,17 @@ export function useTasksStore() {
     await GeofenceBridge.syncGeofences({ geofences })
   }
 
-  async function createTask(input: { title: string; notes?: string }) {
+  async function createTask(input: { title: string; notes?: string }): Promise<string> {
     const session = await TokenStore.getAccessToken({ clientId: String(config.public.googleClientId || '') })
     if (session.signedIn) {
       const listId = encodeURIComponent(String(config.public.googleTaskListId || '@default'))
-      await googleFetch(`/lists/${listId}/tasks`, {
+      const created = await googleFetch(`/lists/${listId}/tasks`, {
         method: 'POST',
         body: JSON.stringify({ title: input.title, notes: input.notes ?? '', status: 'needsAction' }),
-      })
+      }) as { id?: string }
       await refresh()
-      return
+      if (!created.id) throw new Error('Google nevrátil nový úkol.')
+      return created.id
     }
     const local: AppTask = {
       googleTaskId: `local-${crypto.randomUUID()}`,
@@ -172,6 +173,7 @@ export function useTasksStore() {
     }
     state.value.items = [local, ...state.value.items]
     saveLocal(state.value.items)
+    return local.googleTaskId
   }
 
   async function saveLocation(googleTaskId: string, input: { title: string; notes: string; location: TaskLocation | null }) {

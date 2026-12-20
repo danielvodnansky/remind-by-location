@@ -2,6 +2,7 @@
 const props = defineProps<{
   open: boolean
   title: string
+  busy?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -16,8 +17,11 @@ const emit = defineEmits<{
       <h2 id="confirm-complete-title">Označit jako splněné?</h2>
       <p class="muted">Úkol „{{ props.title }}“ se přesune mezi splněné. Tuto akci lze zrušit.</p>
       <div class="confirm-actions">
-        <button class="btn btn-ghost" type="button" @click="emit('cancel')">Zrušit</button>
-        <button class="btn btn-primary" type="button" @click="emit('confirm')">Splněno</button>
+        <button class="btn btn-ghost" type="button" :disabled="props.busy" @click="emit('cancel')">Zrušit</button>
+        <button class="btn btn-primary" type="button" :disabled="props.busy" @click="emit('confirm')">
+          <span v-if="props.busy" class="spinner" aria-hidden="true" />
+          {{ props.busy ? 'Ukládám…' : 'Splněno' }}
+        </button>
       </div>
     </div>
   </div>

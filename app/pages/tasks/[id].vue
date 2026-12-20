@@ -5,9 +5,11 @@ import { DEFAULT_MAP_CENTER, DEFAULT_RADIUS_M, googleDueEarliestMs } from '@remi
 
 const route = useRoute()
 const tasks = useTasksStore()
+const toast = useToast()
 const id = computed(() => String(route.params.id))
 const error = ref('')
 const locating = ref(false)
+const saving = ref(false)
 
 const due = ref<string | undefined>()
 const draft = reactive({
@@ -64,9 +66,17 @@ async function ensurePermissions() {
   const status = await GeofenceBridge.getPermissionsStatus()
   if (status.fineLocation !== 'granted') await TokenStore.requestPermission({ permission: 'fineLocation' })
   const afterFine = await GeofenceBridge.getPermissionsStatus()
-  if (afterFine.backgroundLocation !== 'granted') await TokenStore.requestPermission({ permission: 'backgroundLocation' })
-  if (afterFine.notifications !== 'granted') await TokenStore.requestPermission({ permission: 'notifications' })
-  if (!afterFine.fullScreenIntent) await GeofenceBridge.openFullScreenIntentSettings()
+  if (afterFine.fineLocation === 'granted' && afterFine.backgroundLocation !== 'granted') {
+    await TokenStore.requestPermission({ permission: 'backgroundLocation' })
+  }
+  const afterBackground = await GeofenceBridge.getPermissionsStatus()
+  if (afterBackground.notifications !== 'granted') await TokenStore.requestPermission({ permission: 'notifications' })
+}
+
+function applyPlace(place: { lat: number; lng: number; label: string }) {
+  draft.lat = place.lat
+  draft.lng = place.lng
+  if (place.label) draft.label = place.label
 }
 
 async function useCurrentLocation() {
@@ -83,8 +93,11 @@ async function useCurrentLocation() {
     })
     draft.lat = position.coords.latitude
     draft.lng = position.coords.longitude
+    toast.success('Mapa je na aktuální poloze.')
   } catch (err) {
-    error.value = err instanceof Error ? err.message : 'Aktuální polohu se nepodařilo zjistit.'
+    const message = err instanceof Error ? err.message : 'Aktuální polohu se nepodařilo zjistit.'
+    error.value = message
+    toast.error(message)
   } finally {
     locating.value = false
   }
@@ -92,6 +105,7 @@ async function useCurrentLocation() {
 
 async function save() {
   error.value = ''
+  saving.value = true
   try {
     await ensurePermissions()
     await tasks.saveLocation(id.value, {
@@ -105,10 +119,20 @@ async function save() {
         minAlertAt: fromDatetimeLocal(draft.minAlertLocal),
       },
     })
-    await tasks.pushGeofences()
+    try {
+      await tasks.pushGeofences()
+      toast.success('Místo je uložené.')
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Geofence se nepodařilo zaregistrovat.'
+      toast.error(`Místo je uložené, ale ${message}`)
+    }
     await navigateTo('/')
   } catch (err) {
-    error.value = err instanceof Error ? err.message : 'Uložení se nezdařilo.'
+    const message = err instanceof Error ? err.message : 'Uložení se nezdařilo.'
+    error.value = message
+    toast.error(message)
+  } finally {
+    saving.value = false
   }
 }
 </script>
@@ -121,7 +145,7 @@ async function save() {
     </header>
     <div class="stack">
       <p v-if="error" class="banner error">{{ error }}</p>
-      <p class="banner">Před uložením místa aplikace požádá o polohu, polohu na pozadí, notifikace a full-screen intent, aby připomínka zazněla i se zavřenou aplikací.</p>
+      <p class="banner">Před uložením místa aplikace požádá o polohu, polohu na pozadí a notifikace. Full-screen intent lze povolit v Nastavení.</p>
       <label class="field">Název
         <input v-model="draft.title">
       </label>
@@ -131,6 +155,7 @@ async function save() {
       <label class="field">Popisek místa
         <input v-model="draft.label" maxlength="120" placeholder="Např. Albert">
       </label>
+      <PlaceSearch @found="applyPlace" />
       <ClientOnly>
         <LocationMap
           v-model:lat="draft.lat"
@@ -150,10 +175,14 @@ async function save() {
         <input v-model="draft.minAlertLocal" type="datetime-local">
         <span class="muted small">Když úkol nemá čas z Google, vstup do oblasti před tímto časem alarm nespustí. Po něm už ano. Prázdné pole znamená kdykoli.</span>
       </label>
-      <button class="btn btn-ghost" type="button" :disabled="locating" @click="useCurrentLocation">
+      <button class="btn btn-ghost" type="button" :disabled="locating || saving" @click="useCurrentLocation">
+        <span v-if="locating" class="spinner" aria-hidden="true" />
         {{ locating ? 'Zjišťuji polohu…' : 'Použít aktuální polohu' }}
       </button>
-      <button class="btn btn-primary" type="button" @click="save">Uložit místo</button>
+      <button class="btn btn-primary" type="button" :disabled="saving || locating" @click="save">
+        <span v-if="saving" class="spinner" aria-hidden="true" />
+        {{ saving ? 'Ukládám…' : 'Uložit místo' }}
+      </button>
     </div>
   </main>
 </template>

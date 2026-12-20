@@ -13,6 +13,7 @@ export default defineNuxtPlugin(async () => {
     } catch {
       // Custom Tabs may already be closed when the redirect returns.
     }
+    sessionStorage.setItem('rbl.pkce.returned', '1')
     await navigateTo(`/oauth/callback${query}`)
   })
 })

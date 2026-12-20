@@ -8,7 +8,7 @@
   --accent-ink: #06211e;
   --danger: #ff7a1a;
   --radius: 16px;
-  --nav-h: 72px;
+  --nav-h: 88px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -122,6 +122,29 @@ button, input, textarea {
   border-radius: 14px;
   padding: 12px 16px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 .btn-primary {
@@ -146,13 +169,13 @@ button, input, textarea {
   position: fixed;
   right: calc(20px + var(--safe-right));
   bottom: calc(var(--nav-h) + 16px + var(--safe-bottom));
-  width: 56px;
-  height: 56px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   border: 0;
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 2rem;
+  font-size: 2.6rem;
   line-height: 1;
   display: grid;
   place-items: center;
@@ -176,12 +199,59 @@ button, input, textarea {
 .bottom-nav a {
   display: grid;
   place-items: center;
+  align-content: center;
   color: var(--muted);
-  font-size: 0.8rem;
-  gap: 2px;
+  font-size: 0.82rem;
+  gap: 4px;
+}
+
+.nav-icon {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .bottom-nav a.active { color: var(--accent); }
+
+.place-search {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.place-search .btn {
+  width: auto;
+  min-width: 92px;
+}
+
+.toast-stack {
+  position: fixed;
+  left: calc(16px + var(--safe-left));
+  right: calc(16px + var(--safe-right));
+  bottom: calc(var(--nav-h) + 16px + var(--safe-bottom));
+  display: grid;
+  gap: 8px;
+  z-index: 3000;
+  pointer-events: none;
+}
+
+.toast {
+  margin: 0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #16352f;
+  color: #d9fff8;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.toast.error {
+  background: #3a1d16;
+  color: #ffd2c2;
+}
 
 label.field {
   display: grid;

@@ -41,6 +41,8 @@ Bez client ID aplikace umí úkoly jen místně, aby šlo vyzkoušet seznam, nov
 
 Tlačítko **Splněno** se nejdřív zeptá na potvrzení. Zrušení nechá úkol otevřený. Splněné úkoly jsou na obrazovce **Splněné**.
 
+Uložení, synchronizace, přihlášení a dokončení úkolu ukážou průběh a výsledek. Na mapě místa lze česky vyhledat místo; špendlík se přesune. Klepnutí do mapy a aktuální poloha zůstávají.
+
 Když úkol nemá termín z Google, na obrazovce místa lze nastavit **Nejdříve upozornit**. Čas se uloží do stejného bloku `rbl:v1` v `notes` jako poloha. Nativní alarm při vstupu do geofence před tímto časem nezazvoní. Pokud telefon v oblasti zůstane, zazvoní v nastavený čas. Když úkol termín z Google má, platí ten termín.
 
 ## MCP

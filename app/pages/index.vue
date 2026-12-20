@@ -2,6 +2,9 @@
 import { googleDueEarliestMs } from '@remind/core'
 
 const tasks = useTasksStore()
+const toast = useToast()
+const syncing = ref(false)
+const completing = ref(false)
 
 function earliestLabel(task: { due?: string; location: { minAlertAt?: string } | null }) {
   const dueMs = googleDueEarliestMs(task.due)
@@ -16,8 +19,17 @@ onMounted(async () => {
 })
 
 async function syncNow() {
-  await tasks.refresh()
-  await tasks.pushGeofences()
+  syncing.value = true
+  try {
+    await tasks.refresh()
+    if (tasks.state.value.error) throw new Error(tasks.state.value.error)
+    await tasks.pushGeofences()
+    toast.success('Úkoly jsou synchronizované.')
+  } catch (err) {
+    toast.error(err instanceof Error ? err.message : 'Synchronizace selhala.')
+  } finally {
+    syncing.value = false
+  }
 }
 
 const pendingComplete = ref<{ googleTaskId: string; title: string } | null>(null)
@@ -32,9 +44,17 @@ function cancelComplete() {
 
 async function confirmComplete() {
   const pending = pendingComplete.value
-  pendingComplete.value = null
-  if (!pending) return
-  await tasks.complete(pending.googleTaskId)
+  if (!pending || completing.value) return
+  completing.value = true
+  try {
+    await tasks.complete(pending.googleTaskId)
+    pendingComplete.value = null
+    toast.success('Úkol je splněný.')
+  } catch (err) {
+    toast.error(err instanceof Error ? err.message : 'Úkol se nepodařilo dokončit.')
+  } finally {
+    completing.value = false
+  }
 }
 </script>
 
@@ -48,7 +68,10 @@ async function confirmComplete() {
           <span v-if="tasks.state.value.lastSyncAt"> · sync {{ new Date(tasks.state.value.lastSyncAt).toLocaleTimeString('cs') }}</span>
         </p>
       </div>
-      <button class="btn btn-ghost btn-small" type="button" @click="syncNow">Sync</button>
+      <button class="btn btn-ghost btn-small" type="button" :disabled="syncing" @click="syncNow">
+        <span v-if="syncing" class="spinner" aria-hidden="true" />
+        {{ syncing ? 'Sync…' : 'Sync' }}
+      </button>
     </header>
 
     <div class="stack">
@@ -74,11 +97,11 @@ async function confirmComplete() {
           <h2>{{ task.title }}</h2>
           <p v-if="task.location" class="chip">{{ task.location.label || 'Místo' }} · {{ task.location.radiusM }} m</p>
           <p v-if="earliestLabel(task)" class="chip dim">{{ earliestLabel(task) }}</p>
-          <p v-else class="chip dim">Geofence není nastavená</p>
+          <p v-else-if="!task.location" class="chip dim">Geofence není nastavená</p>
         </NuxtLink>
         <div class="row">
           <span class="muted small">{{ task.notes || 'Bez poznámky' }}</span>
-          <button class="btn btn-ghost btn-small" type="button" @click="askComplete(task.googleTaskId, task.title)">Splněno</button>
+          <button class="btn btn-ghost btn-small" type="button" :disabled="completing" @click="askComplete(task.googleTaskId, task.title)">Splněno</button>
         </div>
       </article>
     </div>
@@ -87,6 +110,7 @@ async function confirmComplete() {
     <ConfirmComplete
       :open="pendingComplete != null"
       :title="pendingComplete?.title ?? ''"
+      :busy="completing"
       @cancel="cancelComplete"
       @confirm="confirmComplete"
     />

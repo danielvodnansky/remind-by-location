@@ -87,9 +87,30 @@ class TokenStorePlugin : Plugin() {
             "notifications" -> if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null
             else -> null
         }
-        if (permission != null) {
-            ActivityCompat.requestPermissions(activity, arrayOf(permission), 7101)
+        if (permission == null || ActivityCompat.checkSelfPermission(context, permission) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            call.resolve()
+            return
         }
+        bridge.saveCall(call)
+        pendingPermissionCall = call
+        ActivityCompat.requestPermissions(activity, arrayOf(permission), PERMISSION_REQUEST)
+    }
+
+    override fun handleRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.handleRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != PERMISSION_REQUEST) return
+        val call = pendingPermissionCall ?: return
+        pendingPermissionCall = null
         call.resolve()
+        bridge.releaseCall(call)
+    }
+
+    companion object {
+        private const val PERMISSION_REQUEST = 7101
+        private var pendingPermissionCall: PluginCall? = null
     }
 }
